@@ -1,23 +1,25 @@
+// plugins ブロックを整理
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.kotlin.compose)
 }
 
 android {
     namespace = "com.example.githubsearch"
-    compileSdk {
-        version = release(36)
-    }
+    // compileSdk は具体的な安定バージョンを指定します
+    compileSdk = 34
 
     defaultConfig {
         applicationId = "com.example.githubsearch"
-        minSdk = 31
-        targetSdk = 36
+        minSdk = 26 // より多くのデバイスをサポートするため26を推奨
+        targetSdk = 34 // compileSdkと合わせます
         versionCode = 1
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        vectorDrawables {
+            useSupportLibrary = true
+        }
     }
 
     buildTypes {
@@ -40,56 +42,59 @@ android {
         compose = true
     }
     composeOptions {
-        kotlinCompilerExtensionVersion = "1.6.0"
+        // バージョンカタログから取得するように変更
+        kotlinCompilerExtensionVersion = libs.versions.compose.compiler.get()
+    }
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
     }
 }
 
+// 依存関係をバージョンカタログ(libs)を使う記述に完全に統一
 dependencies {
-    // Jetpack Compose
-    implementation("androidx.core:core-ktx:1.12.0")
-    implementation("androidx.activity:activity-compose:1.9.0")
-    implementation("androidx.compose.ui:ui:1.6.0")
-    implementation("androidx.compose.material:material:1.6.0")
-    implementation("androidx.compose.ui:ui-tooling-preview:1.6.0")
-    debugImplementation("androidx.compose.ui:ui-tooling:1.6.0")
-
-    // ViewModel + Lifecycle
-    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.2")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.6.2")
-
-    // Navigation Compose
-    implementation("androidx.navigation:navigation-compose:2.7.0")
-
-    // Retrofit + Gson
-    implementation("com.squareup.retrofit2:retrofit:2.9.0")
-    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
-
-    // Coroutine
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
-
-    // Optional: Coil（画像読み込み用）
-    implementation("io.coil-kt:coil-compose:2.4.0")
-
-    // Unit Test
-    testImplementation("junit:junit:4.13.2")
-    androidTestImplementation("androidx.test.ext:junit:1.1.6")
-    androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
-    testImplementation("org.mockito.kotlin:mockito-kotlin:5.2.1")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3") // runTestを使用するために必要
-
+    // --- App Core & Lifecycle ---
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.ktx)
+
+    // --- Compose ---
+    // BOM (Bill of Materials) を使用してComposeライブラリのバージョンを統一
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
+    // Material3への移行を推奨
     implementation(libs.androidx.compose.material3)
+
+    // --- Navigation ---
+    implementation(libs.androidx.navigation.compose)
+
+    // --- Network ---
+    implementation(libs.retrofit)
+    implementation(libs.converter.gson)
+
+// --- Coroutines ---
+    implementation(libs.kotlinx.coroutines.android)
+
+    // --- Image Loading ---
+    implementation(libs.coil.compose)
+
+    // --- Unit Tests (Local, on JVM) ---
     testImplementation(libs.junit)
+    testImplementation(libs.mockito.kotlin)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
+
+    // --- Instrumentation Tests (Android Device/Emulator) ---
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+
+    // --- Debug ---
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
